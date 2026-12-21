@@ -1,13 +1,19 @@
 ---
 import '@fontsource-variable/jetbrains-mono';
 import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
 
 const name = 'Fermín Martínez';
-const role = 'Software artisan.';
+const role = 'Front-end developer.';
+const bio = 'Based in Montevideo, Uruguay. I design and build fast, accessible interfaces where the small details are taken care of.';
+const profiles = [
+	{ label: 'GitHub', href: 'https://github.com/mrnzdev' },
+	{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/fermrtnz/' },
+];
 
 const projects = (await getCollection('projects'))
 	.sort((a, b) => a.data.order - b.data.order);
-const description = `Software developer based in Montevideo, Uruguay, building products end to end with a focus on the frontend. Selected work: ${new Intl.ListFormat('en').format(projects.map((p) => p.data.title))}.`;
+const description = `Front-end developer based in Montevideo, Uruguay, building fast, accessible interfaces. Selected work: ${new Intl.ListFormat('en').format(projects.map((p) => p.data.title))}.`;
 const url = new URL('/', Astro.site);
 const image = new URL('/og.png', Astro.site);
 const rendered = await Promise.all(projects.map(async (p) => ({ ...p, Content: (await render(p)).Content })));
@@ -37,15 +43,33 @@ const rendered = await Promise.all(projects.map(async (p) => ({ ...p, Content: (
 		<header>
 			<h1>{name}</h1>
 			<p>{role}</p>
+			<p class="bio">{bio}</p>
+			<p class="links">
+				{profiles.map(({ label, href }) => (
+					<a href={href} target="_blank" rel="noopener">
+						{label}<span class="sr-only"> (opens in a new tab)</span><span aria-hidden="true"> ↗</span>
+					</a>
+				))}
+			</p>
 		</header>
 
 		<main>
-			{rendered.map(({ data, Content }) => (
+			{rendered.map(({ data, Content }, i) => (
 				<article>
 					<div class="head">
 						<h2>{data.title}</h2>
 						<span class="meta status" data-status={data.status}>{data.status}</span>
 					</div>
+					{data.image && (
+						<Image
+							src={data.image}
+							alt={data.imageAlt ?? ''}
+							widths={[600, 1200]}
+							sizes="(min-width: 640px) 600px, 100vw"
+							loading={i === 0 ? 'eager' : 'lazy'}
+							fetchpriority={i === 0 ? 'high' : 'auto'}
+						/>
+					)}
 					<Content />
 					{data.stack.length > 0 && <ul class="meta stack">{data.stack.map((s) => <li>{s}</li>)}</ul>}
 					{(data.url || data.repo) && (
@@ -148,6 +172,10 @@ const rendered = await Promise.all(projects.map(async (p) => ({ ...p, Content: (
 	.status::before { content: ''; display: inline-block; width: 0.5em; height: 0.5em; border-radius: 50%; margin-right: 1ch; vertical-align: 0.1em; background: currentColor; }
 	.status[data-status='live']::before { background: light-dark(#16a34a, #4ade80); }
 	.status[data-status='in development']::before { background: light-dark(#d97706, #fbbf24); }
+	.status[data-status='demo']::before { background: light-dark(#2563eb, #60a5fa); }
+	header { display: grid; gap: 0.25rlh; }
+	header .bio { color: var(--fg); margin-top: 0.75rlh; }
+	article img { width: 100%; height: auto; margin: 0.5rlh 0; border: 1px solid var(--line); border-radius: 6px; }
 	.links { display: flex; gap: 2ch; }
 	.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 	footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 2ch; }
