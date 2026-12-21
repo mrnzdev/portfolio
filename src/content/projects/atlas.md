@@ -1,8 +1,8 @@
 ---
 title: Atlas
-order: 2
+order: 4
 status: internal
 stack: [TanStack Start, React, TypeScript, PostgreSQL, Drizzle, Better Auth, Tailwind CSS, Cloudflare Workers]
 ---
 
-Internal inventory for a financial services company: VMs, servers, workstations, network equipment and ATMs, with a full change history.
+Internal platform for an IT services company: a service desk for tickets, clients, licenses and contracts with SLA tracking, plus an inventory of servers, network equipment and ATMs with a full change history.
